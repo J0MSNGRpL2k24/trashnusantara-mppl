@@ -33,3 +33,26 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Python / FastAPI Backend
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.db
+*.sqlite3
+.pytest_cache/
+.coverage
+.env
+
+# Node / React / Capacitor Mobile
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+
+# OS & Editor
+.DS_Store
+Thumbs.db
