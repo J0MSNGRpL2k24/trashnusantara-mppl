@@ -10,13 +10,31 @@ import { AdminDashboardView } from './components/AdminDashboardView';
 
 export function App() {
   const [session, setSession] = useState<AuthSession | null>(() => getSession());
-  const [isOffline, setIsOffline] = useState(false);
+  const [isOffline, setIsOffline] = useState(() => typeof navigator !== 'undefined' ? !navigator.onLine : false);
   const [queueCount, setQueueCount] = useState(() => getOfflineQueue().length);
   const [syncMsg, setSyncMsg] = useState('');
 
   useEffect(() => {
     const timer = setInterval(() => setQueueCount(getOfflineQueue().length), 1000);
-    return () => clearInterval(timer);
+    const goOffline = () => setIsOffline(true);
+    const goOnline = async () => {
+      setIsOffline(false);
+      if (getOfflineQueue().length > 0) {
+        try {
+          const res = await flushOfflineQueue();
+          setQueueCount(getOfflineQueue().length);
+          setSyncMsg(`Koneksi pulih — sinkronisasi otomatis: ${res.synced} baru, ${res.deduplicated} deduplikasi.`);
+          setTimeout(() => setSyncMsg(''), 4000);
+        } catch {}
+      }
+    };
+    window.addEventListener('offline', goOffline);
+    window.addEventListener('online', goOnline);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('offline', goOffline);
+      window.removeEventListener('online', goOnline);
+    };
   }, []);
 
   async function handleToggleNetwork() {

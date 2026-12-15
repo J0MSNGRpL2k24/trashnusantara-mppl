@@ -30,7 +30,7 @@ export function AdminDashboardView() {
       setKpi(dRes.kpi_comparison || {});
       setAudits(dRes.recent_audit_logs || []);
       const eligible = (bRes.batches || []).filter(
-        (b: any) => b.status === 'TERVERIFIKASI_TPS3R' || b.status === 'TERJUAL_PENGEPUL'
+        (b: any) => (b.status === 'TERVERIFIKASI_TPS3R' || b.status === 'TERJUAL_PENGEPUL' || b.status === 'RESIDU_TPA')
       );
       setBatches(eligible);
       setLedgers(iRes.ledgers || []);

@@ -88,7 +88,21 @@ export function KaderDesaView({ session, isOffline }: { session: AuthSession; is
       setWeight('');
       await loadData();
     } catch (err: any) {
-      setMsg(err.message);
+      if (err instanceof TypeError || /fetch|network|offline/i.test(err.message || "")) {
+        const queued = enqueueOfflineBatch(payload);
+        setLastQr(`OFFLINE-QUEUE:${queued.client_sync_uuid.slice(0, 8).toUpperCase()}:${categoryId}:${payload.source_weight_kg}kg`);
+        setMsg("Koneksi terputus: otomatis tersimpan di antrean luring lokal (UUID v4).");
+        setWeight("");
+      } else {
+        if (err instanceof TypeError || /fetch|network|offline/i.test(err.message || "")) {
+        const queued = enqueueOfflineBatch(payload);
+        setLastQr(`OFFLINE-QUEUE:${queued.client_sync_uuid.slice(0, 8).toUpperCase()}:${categoryId}:${payload.source_weight_kg}kg`);
+        setMsg("Koneksi terputus: otomatis tersimpan di antrean luring lokal (UUID v4).");
+        setWeight("");
+      } else {
+        setMsg(err.message);
+      }
+      }
     } finally {
       setLoading(false);
     }
@@ -168,7 +182,8 @@ export function KaderDesaView({ session, isOffline }: { session: AuthSession; is
 
       <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2">
         <h3 className="text-xs font-bold text-slate-800">Riwayat Batch Desa ({batches.length})</h3>
-        {batches.slice(0, 8).map((b) => (
+        <div className="max-h-96 overflow-y-auto space-y-2 pr-1">
+        {batches.map((b) => (
           <div key={b.batch_code} className="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs flex items-center justify-between">
             <div>
               <div className="font-bold text-slate-800">{b.batch_code}</div>
@@ -177,6 +192,7 @@ export function KaderDesaView({ session, isOffline }: { session: AuthSession; is
             <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">{b.status}</span>
           </div>
         ))}
+        </div>
       </div>
     </div>
   );
