@@ -3,6 +3,10 @@ import { Wifi, WifiOff, RefreshCw, LogOut, CheckCircle2 } from 'lucide-react';
 import { getSession, saveSession, type AuthSession } from './lib/api';
 import { flushOfflineQueue, getOfflineQueue } from './lib/offlineQueue';
 import { LoginScreen } from './components/LoginScreen';
+import { KaderDesaView } from './components/KaderDesaView';
+import { OperatorTps3rView } from './components/OperatorTps3rView';
+import { PengepulView } from './components/PengepulView';
+import { AdminDashboardView } from './components/AdminDashboardView';
 
 export function App() {
   const [session, setSession] = useState<AuthSession | null>(() => getSession());
@@ -77,7 +81,7 @@ export function App() {
               <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
                 <div>
                   <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
-                    {session.role} {session.entity_ref_id ? `• ${session.entity_ref_id}` : ''}
+                    {session.role} {session.entity_ref_id ? `- ${session.entity_ref_id}` : ''}
                   </div>
                   <div className="text-sm font-bold text-slate-900">{session.full_name}</div>
                   <div className="text-xs text-slate-500">@{session.username}</div>
@@ -95,13 +99,10 @@ export function App() {
                 </button>
               </div>
 
-              <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs text-emerald-900 space-y-1">
-                <div className="font-bold">Fondasi Autentikasi & Offline Shell Siap!</div>
-                <p>
-                  Sesi JWT aktif untuk peran <b>{session.role}</b>. Pukul 19:30 WIB nanti kita langsung
-                  pasang 4 modul layar kerja penuh (Kader Desa, TPS3R, Pengepul, dan Admin DLH) di area ini.
-                </p>
-              </div>
+              {session.role === 'KADER_DESA' && <KaderDesaView session={session} isOffline={isOffline} />}
+              {session.role === 'OPERATOR_TPS3R' && <OperatorTps3rView session={session} />}
+              {session.role === 'PENGEPUL' && <PengepulView session={session} />}
+              {session.role === 'ADMIN_DLH_KOPERASI' && <AdminDashboardView />}
             </div>
           )}
         </div>
