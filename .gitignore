@@ -56,3 +56,6 @@ dist-ssr/
 # OS & Editor
 .DS_Store
 Thumbs.db
+
+mobile-app/android/
+mobile-app/*.apk
