@@ -59,3 +59,4 @@ Thumbs.db
 
 mobile-app/android/
 mobile-app/*.apk
+mobile-app/.env
