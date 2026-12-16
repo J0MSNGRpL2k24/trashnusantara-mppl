@@ -1,10 +1,11 @@
 from datetime import date, datetime, timezone
 from typing import Optional
+import json
 import uuid
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 from app.database import get_db
-from app.models import IncentiveLedger, MaterialCategory, MaterialTransaction, PickupSchedule, User, WasteBatch, WasteSource, WeighingLog
+from app.models import AuditLog, IncentiveLedger, MaterialCategory, MaterialTransaction, PickupSchedule, User, WasteBatch, WasteSource, WeighingLog
 from app.schemas import BatchCreate
 from app.security import get_current_user, require_roles
 
@@ -96,6 +97,22 @@ def create_batch(
         created_at=datetime.now(timezone.utc),
     )
     db.add(new_batch)
+    db.add(
+        AuditLog(
+            log_id=str(uuid.uuid4()),
+            actor_user_id=current_user.user_id,
+            action_type="REGISTER_BATCH",
+            target_entity_id=new_batch.batch_id,
+            details_json=json.dumps({
+                "batch_code": new_batch.batch_code,
+                "category_id": new_batch.category_id,
+                "source_weight_kg": new_batch.source_weight_kg,
+                "desa_code": src.desa_code,
+                "kk_number": src.kk_number,
+            }),
+            created_at=new_batch.created_at,
+        )
+    )
     db.commit()
     db.refresh(new_batch)
     return {

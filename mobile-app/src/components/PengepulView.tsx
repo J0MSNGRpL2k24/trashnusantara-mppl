@@ -21,7 +21,7 @@ export function PengepulView({ session }: { session: AuthSession }) {
         apiFetch('/api/v1/transactions/reference-prices'),
       ]);
       setBatches((bRes.batches || []).filter((b: any) => b.status === 'TERVERIFIKASI_TPS3R'));
-      setTransactions(tRes.transactions || []);
+      setTransactions((tRes.transactions || []).filter((t: any) => t.collector_id === session.entity_ref_id));
       setRefPrices(rRes.categories || []);
     } catch (e: any) {
       setMsg({ type: 'err', text: e.message });
@@ -119,7 +119,7 @@ export function PengepulView({ session }: { session: AuthSession }) {
       </form>
 
       <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2">
-        <h3 className="text-xs font-bold text-slate-800">Riwayat & Privasi Harga Antar-Pengepul</h3>
+        <h3 className="text-xs font-bold text-slate-800">Riwayat Transaksi Saya ({session.entity_ref_id})</h3>
         {transactions.map((t) => (
           <div key={t.transaction_id} className="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs space-y-1">
             <div className="flex justify-between font-bold text-slate-800">

@@ -116,9 +116,8 @@ export function KaderDesaView({ session, isOffline }: { session: AuthSession; is
             <PlusCircle className="w-4 h-4 text-emerald-600" /> Catat Setoran & QR Batch
           </h2>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => setShowNewKk(!showNewKk)} className="text-[11px] font-semibold text-emerald-700 flex items-center gap-1 cursor-pointer">
-              <UserPlus className="w-3.5 h-3.5" /> + KK
-            </button>
+            <button type="button" onClick={() => setShowNewKk(!showNewKk)} className="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-300 text-xs font-bold text-emerald-700 hover:bg-emerald-100 flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+              <UserPlus className="w-4 h-4" /> + Daftar KK Baru </button>
             <button type="button" onClick={loadData} className="text-slate-400 hover:text-slate-700 cursor-pointer">
               <RefreshCw className="w-4 h-4" />
             </button>

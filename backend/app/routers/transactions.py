@@ -105,7 +105,7 @@ def collect_material(
             actor_user_id=current_user.user_id,
             action_type="COLLECT_TRANSACTION",
             target_entity_id=batch.batch_id,
-            details_json=json.dumps({"batch_code": batch.batch_code, "collector_id": collector_id, "sold_weight_kg": req.sold_weight_kg}),
+            details_json=json.dumps({"batch_code": batch.batch_code, "collector_id": collector_id, "category_id": batch.category_id, "sold_weight_kg": req.sold_weight_kg, "unit_price_idr": req.unit_price_idr, "total_amount_idr": total_amount}),
             created_at=now,
         )
     )

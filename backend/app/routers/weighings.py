@@ -78,7 +78,7 @@ def verify_weighing(
             actor_user_id=current_user.user_id,
             action_type="VERIFY_BATCH",
             target_entity_id=batch.batch_id,
-            details_json=json.dumps({"batch_code": batch.batch_code, "net_weight_kg": net_weight, "grade": req.grade_code}),
+            details_json=json.dumps({"batch_code": batch.batch_code, "category_id": batch.category_id, "gross_weight_kg": req.gross_weight_kg, "contamination_pct": req.contamination_pct, "net_weight_kg": net_weight, "grade": req.grade_code, "new_status": new_status}),
             created_at=now,
         )
     )

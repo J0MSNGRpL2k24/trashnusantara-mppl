@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Wifi, WifiOff, RefreshCw, LogOut, CheckCircle2 } from 'lucide-react';
+import { Wifi, WifiOff, LogOut, CheckCircle2 } from 'lucide-react';
 import { getSession, saveSession, type AuthSession } from './lib/api';
 import { flushOfflineQueue, getOfflineQueue } from './lib/offlineQueue';
 import { LoginScreen } from './components/LoginScreen';
@@ -36,22 +36,7 @@ export function App() {
       window.removeEventListener('online', goOnline);
     };
   }, []);
-
-  async function handleToggleNetwork() {
-    const nextOffline = !isOffline;
-    setIsOffline(nextOffline);
-    if (!nextOffline && getOfflineQueue().length > 0) {
-      try {
-        const res = await flushOfflineQueue();
-        setQueueCount(getOfflineQueue().length);
-        setSyncMsg(`Sinkronisasi otomatis: ${res.synced} baru, ${res.deduplicated} deduplikasi.`);
-        setTimeout(() => setSyncMsg(''), 4000);
-      } catch (e: any) {
-        setSyncMsg(`Gagal sinkron: ${e.message}`);
-      }
-    }
-  }
-
+    
   return (
     <div className="min-h-screen flex justify-center bg-slate-200">
       <div className="w-full max-w-md bg-slate-50 min-h-screen shadow-xl flex flex-col">
@@ -69,14 +54,6 @@ export function App() {
               </span>
             )}
           </div>
-          <button
-            type="button"
-            onClick={handleToggleNetwork}
-            className="bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
-          >
-            <RefreshCw className="w-3 h-3" />
-            {isOffline ? 'Online-kan' : 'Simulasi Offline'}
-          </button>
         </div>
 
         {syncMsg && (

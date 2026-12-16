@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BarChart3, Award, RefreshCw, CheckCircle2, ShieldAlert, History } from 'lucide-react';
+import { BarChart3, Award, RefreshCw, CheckCircle2, ShieldAlert, History, Info, ChevronDown, ChevronUp } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 
 const KPI_META: Record<string, { label: string; unit: string }> = {
@@ -17,6 +17,8 @@ export function AdminDashboardView() {
   const [ledgers, setLedgers] = useState<any[]>([]);
   const [totalPoints, setTotalPoints] = useState(0);
   const [claimCode, setClaimCode] = useState('');
+  const [showPointGuide, setShowPointGuide] = useState(false);
+  const [auditFilter, setAuditFilter] = useState<string>('ALL');
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
@@ -73,24 +75,42 @@ export function AdminDashboardView() {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 gap-2">
-          {Object.entries(KPI_META).map(([key, meta]) => {
-            const item = kpi[key] || { baseline: '-', actual: '-', target_mov: '-' };
-            return (
-              <div key={key} className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs flex items-center justify-between">
-                <div>
-                  <div className="font-bold text-slate-800">{meta.label}</div>
-                  <div className="text-[11px] text-slate-500">
-                    Baseline: {item.baseline} | Target: <b>{item.target_mov}</b> {meta.unit}
-                  </div>
-                </div>
-                <div className="text-right">
-                  <span className="text-sm font-extrabold text-emerald-700">{item.actual}</span>
-                  <div className="text-[10px] text-slate-400">{meta.unit}</div>
-                </div>
-              </div>
-            );
-          })}
+        <p className="text-[11px] text-slate-500 leading-relaxed">
+          Perbandingan kondisi awal (<b>Baseline</b>), sasaran (<b>Target</b>), dan capaian <i>real-time</i> saat ini (<b>Aktual</b>).
+        </p>
+
+        <div className="overflow-x-auto rounded-xl border border-slate-200">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="bg-slate-100 text-slate-600 text-[10px] uppercase tracking-wider border-b border-slate-200">
+                <th className="py-2 px-2.5 font-bold">Indikator MOV</th>
+                <th className="py-2 px-2 text-right font-bold">Baseline</th>
+                <th className="py-2 px-2 text-right font-bold">Target</th>
+                <th className="py-2 px-2.5 text-right font-bold text-emerald-700">Aktual</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200 bg-white">
+              {Object.entries(KPI_META).map(([key, meta]) => {
+                const item = kpi[key] || { baseline: null, actual: null, target_mov: null };
+                const fmt = (v: any) => (typeof v === "number" ? v.toLocaleString("id-ID") : v ?? "-");
+                return (
+                  <tr key={key} className="hover:bg-slate-50">
+                    <td className="py-2 px-2.5">
+                      <div className="font-bold text-slate-800 leading-tight">{meta.label}</div>
+                      <div className="text-[10px] text-slate-400">Satuan: {meta.unit}</div>
+                    </td>
+                    <td className="py-2 px-2 text-right text-slate-500 font-medium">{fmt(item.baseline)}</td>
+                    <td className="py-2 px-2 text-right text-slate-700 font-semibold">{fmt(item.target_mov)}</td>
+                    <td className="py-2 px-2.5 text-right">
+                      <span className="inline-block px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 font-extrabold">
+                        {fmt(item.actual)}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       </div>
 
@@ -100,6 +120,49 @@ export function AdminDashboardView() {
             <Award className="w-4 h-4 text-amber-600" /> Klaim Buku Besar Insentif Warga
           </h3>
           <span className="text-[11px] font-bold text-emerald-700">Total: {totalPoints.toLocaleString('id-ID')} pts</span>
+        </div>
+
+        <div>
+          <button
+            type="button"
+            onClick={() => setShowPointGuide(!showPointGuide)}
+            className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 active:scale-[0.99] border border-amber-400 text-xs font-bold text-amber-950 shadow-xs transition cursor-pointer"
+          >
+            <span className="flex items-center gap-1.5">
+              <Info className="w-4 h-4 text-amber-700 shrink-0" />
+              <span>Skema & Rumus Poin Insentif</span>
+            </span>
+            <span className="flex items-center gap-1 text-[10px] font-bold bg-amber-500 text-white px-2 py-0.5 rounded-full">
+              <span>{showPointGuide ? "Tutup" : "Buka Panduan"}</span>
+              {showPointGuide ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            </span>
+          </button>
+
+          {showPointGuide && (
+            <div className="mt-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-2 leading-relaxed">
+              <div className="font-mono text-[10px] bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-800 font-semibold">
+                Poin = Berat Bersih (kg) × Poin Dasar × Pengali Grade
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="bg-white p-2 rounded-lg border border-slate-200">
+                  <div className="font-bold text-slate-800 mb-0.5">Poin Dasar Material</div>
+                  <div>• Logam/Kaca (LGK): <b>60</b> pts/kg</div>
+                  <div>• Plastik (PLS): <b>50</b> pts/kg</div>
+                  <div>• Kertas/Karton (KRT): <b>35</b> pts/kg</div>
+                  <div>• Organik (ORG): <b>20</b> pts/kg</div>
+                </div>
+                <div className="bg-white p-2 rounded-lg border border-slate-200">
+                  <div className="font-bold text-slate-800 mb-0.5">Pengali Mutu TPS3R</div>
+                  <div>• <b>GRADE_A</b> (&le;15%): <b>1,0×</b></div>
+                  <div>• <b>GRADE_B</b> (16–25%): <b>0,7×</b></div>
+                  <div>• <b>GRADE_C</b> (&gt;25%): <b>0×</b> (Residu/Ditolak)</div>
+                </div>
+              </div>
+              <div className="text-[10px] text-slate-500">
+                Contoh: 18 kg KRT (GRADE_A) = 18 × 35 × 1,0 = <b>630 poin</b>. Syarat klaim: status <i>TERVERIFIKASI_TPS3R</i> atau <i>TERJUAL_PENGEPUL</i>.
+              </div>
+            </div>
+          )}
         </div>
 
         {batches.length > 0 && (
@@ -134,16 +197,89 @@ export function AdminDashboardView() {
         <div className="text-[11px] text-slate-500">Riwayat Klaim Disetujui: {ledgers.length} transaksi</div>
       </form>
 
-      <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2">
-        <h3 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-          <History className="w-3.5 h-3.5 text-slate-600" /> Jejak Audit Sistem (10 Terbaru)
-        </h3>
-        {audits.map((a) => (
-          <div key={a.log_id} className="text-[11px] p-2 rounded-lg bg-slate-50 border border-slate-200 flex justify-between">
-            <span className="font-semibold text-slate-700">{a.action_type}</span>
-            <span className="font-mono text-slate-500">{a.target_entity_id?.slice(0, 12)}</span>
-          </div>
-        ))}
+      <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+        <div className="flex items-center justify-between">
+          <h3 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+            <History className="w-3.5 h-3.5 text-slate-600" /> Jejak Audit Lintas Aktor
+          </h3>
+          <span className="text-[10px] font-semibold text-slate-400">{audits.length} log terbaru</span>
+        </div>
+
+        <div className="flex flex-wrap gap-1">
+          {[
+            { id: "ALL", label: "Semua" },
+            { id: "KADER_DESA", label: "Kader" },
+            { id: "OPERATOR_TPS3R", label: "TPS3R" },
+            { id: "PENGEPUL", label: "Pengepul" },
+            { id: "ADMIN_DLH_KOPERASI", label: "Admin" },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setAuditFilter(tab.id)}
+              className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition cursor-pointer ${
+                auditFilter === tab.id
+                  ? "bg-slate-800 text-white border-slate-800"
+                  : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="space-y-2 max-h-80 overflow-y-auto pr-0.5">
+          {audits
+            .filter((a) => auditFilter === "ALL" || a.actor_role === auditFilter)
+            .map((a) => {
+              const badgeStyle =
+                a.actor_role === "KADER_DESA"
+                  ? "bg-sky-100 text-sky-800 border-sky-200"
+                  : a.actor_role === "OPERATOR_TPS3R"
+                  ? "bg-indigo-100 text-indigo-800 border-indigo-200"
+                  : a.actor_role === "PENGEPUL"
+                  ? "bg-emerald-100 text-emerald-800 border-emerald-200"
+                  : a.actor_role === "ADMIN_DLH_KOPERASI"
+                  ? "bg-amber-100 text-amber-800 border-amber-200"
+                  : "bg-slate-200 text-slate-700 border-slate-300";
+              const roleName =
+                a.actor_role === "KADER_DESA"
+                  ? "KADER DESA"
+                  : a.actor_role === "OPERATOR_TPS3R"
+                  ? "UNIT TPS3R"
+                  : a.actor_role === "PENGEPUL"
+                  ? "PENGEPUL"
+                  : a.actor_role === "ADMIN_DLH_KOPERASI"
+                  ? "ADMIN DLH"
+                  : "SISTEM";
+              const timeStr = a.created_at
+                ? new Date(a.created_at).toLocaleString("id-ID", {
+                    day: "2-digit",
+                    month: "short",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })
+                : "";
+              return (
+                <div key={a.log_id} className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={`text-[9px] font-extrabold px-2 py-0.5 rounded border ${badgeStyle}`}>
+                      {roleName}
+                    </span>
+                    <span className="text-[10px] text-slate-400 font-mono">{timeStr}</span>
+                  </div>
+                  <div className="font-semibold text-slate-800 leading-snug">
+                    {a.summary || `${a.action_type} • ${a.target_entity_id}`}
+                  </div>
+                </div>
+              );
+            })}
+          {audits.filter((a) => auditFilter === "ALL" || a.actor_role === auditFilter).length === 0 && (
+            <div className="text-[11px] text-slate-400 text-center py-3">
+              Belum ada aktivitas tercatat untuk kategori aktor ini.
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
